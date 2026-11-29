@@ -1,0 +1,4 @@
+# Keep LF everywhere so skill digests (sha256 of raw bytes) are identical on every OS.
+* text=auto eol=lf
+*.pdf binary
+*.png binary

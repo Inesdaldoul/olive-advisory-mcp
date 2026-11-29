@@ -177,8 +177,12 @@ We are not using the unreleased SDK code: pinning a git commit is fragile for a 
 ## 11. Unclear / to verify
 
 1. **Our deviation from the brief's field list:** the brief asks for skills/list items with `name, description, version, uri`. The spec puts name, description and version inside `frontmatter` and adds `resources` (uri, digest, size). **We follow the spec.** The README shows a flattened view for readability.
-2. **Error code for an unknown skill URI in our resource template:** the spec says `-32602`. Check in STEP 6 what the SDK raises when a template handler raises (it may map to a different code). If so, raise an explicit `MCPError(INVALID_PARAMS)`.
-3. **The resource template `{file}` with nested paths:** our files are flat, so this is fine. Check in STEP 6 that the SDK's path-safety (`ResourceSecurity`) rejects `..` and confirm with a test.
+2. ~~Error code for an unknown skill URI in our resource template.~~ **Resolved in STEP 6:** the handler raises
+   `ResourceNotFoundError`, which the SDK maps to `-32602`. `skills/get` for an unknown URI raises
+   `MCPError(INVALID_PARAMS)`. Both are covered by `tests/test_skills.py`.
+3. ~~The resource template `{file}` with nested paths.~~ **Resolved in STEP 6:** `resources/read` only serves URIs
+   that appear in the skill's manifest (an allow-list). An unlisted file, an unknown skill and `..%2F` traversal all return
+   `-32602` (tested). Nested skill files are not supported by our template; our skills are flat.
 4. **Host support:** implementations.md (self-reported) says Claude Code has `beta` support since **v2.1.331**. Installed here: **2.1.114**, which is older. VS Code Copilot has `beta` since 1.147. In STEP 7, check `claude --version` after an update and try it. Otherwise fall back to our spec-compliant client.
 5. **`resultType` on the legacy handshake:** on `2025-11-25` the SDK drops `resultType`. We only claim compliance on `2026-07-28`.
 6. **Extension is Beta:** field names may change. We pin to the beta spec as read on 2026-11-27.
