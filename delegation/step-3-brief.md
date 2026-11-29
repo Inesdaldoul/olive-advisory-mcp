@@ -93,3 +93,10 @@ Exactly these 7 orchards. Fields are exactly as above: `tree_age_years` is an in
 ## Done means
 The three files are rewritten, and `.venv\Scripts\python.exe -m pytest -q tests/test_data.py` would pass.
 Reply with a short list of what you wrote. Do not run git.
+
+## Outcome (recorded by Claude Code)
+- agy 1.5.18 (`C:\Users\Dell\AppData\Local\agy\bin\agy.exe`, not on PATH) was run once with
+  `-p ... --mode accept-edits --sandbox --print-timeout 15m`. It stopped at Google sign-in ("authentication timed out")
+  because print mode cannot complete an interactive login. Interactive login then required a Google Cloud project ID.
+- With the user's agreement ("do it yourself"), Claude Code wrote the three data files from this same brief.
+  They pass `tests/test_data.py` (14 checks).
