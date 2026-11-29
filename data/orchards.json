@@ -1,4 +1,94 @@
 {
   "_note": "Illustrative mock data, not official guidance",
-  "orchards": []
+  "reference_date": "2026-10-12",
+  "orchards": [
+    {
+      "orchard_id": "ORC-SFX-01",
+      "name": "Henchir Ben Salah",
+      "region": "Sfax",
+      "variety": "Chemlali",
+      "tree_age_years": 35,
+      "area_ha": 4.5,
+      "planned_harvest_start": "2026-11-20",
+      "last_treatment": {
+        "product": "spinosad-bait",
+        "date": "2026-09-10"
+      }
+    },
+    {
+      "orchard_id": "ORC-SBZ-02",
+      "name": "Domaine El Amri",
+      "region": "Sidi Bouzid",
+      "variety": "Chemlali",
+      "tree_age_years": 22,
+      "area_ha": 7.2,
+      "planned_harvest_start": "2026-11-25",
+      "last_treatment": {
+        "product": "spinosad-bait",
+        "date": "2026-09-18"
+      }
+    },
+    {
+      "orchard_id": "ORC-KRN-03",
+      "name": "Ferme Oued Zeroud",
+      "region": "Kairouan",
+      "variety": "Chemlali",
+      "tree_age_years": 48,
+      "area_ha": 3.0,
+      "planned_harvest_start": "2026-11-15",
+      "last_treatment": null
+    },
+    {
+      "orchard_id": "ORC-ZAG-04",
+      "name": "Henchir Jebel Zaghouan",
+      "region": "Zaghouan",
+      "variety": "Chetoui",
+      "tree_age_years": 18,
+      "area_ha": 2.8,
+      "planned_harvest_start": "2026-10-16",
+      "last_treatment": {
+        "product": "deltamethrin",
+        "date": "2026-09-02"
+      }
+    },
+    {
+      "orchard_id": "ORC-BJA-05",
+      "name": "Ferme Medjerda",
+      "region": "Beja",
+      "variety": "Chetoui",
+      "tree_age_years": 27,
+      "area_ha": 5.5,
+      "planned_harvest_start": "2026-11-30",
+      "last_treatment": {
+        "product": "spinosad-bait",
+        "date": "2026-09-25"
+      }
+    },
+    {
+      "orchard_id": "ORC-ZRZ-06",
+      "name": "Jardin El Hachem",
+      "region": "Zarzis",
+      "variety": "Zarrazi",
+      "tree_age_years": 60,
+      "area_ha": 1.8,
+      "planned_harvest_start": "2026-11-10",
+      "last_treatment": {
+        "product": "spinosad-bait",
+        "date": "2026-09-15"
+      }
+    },
+    {
+      "orchard_id": "ORC-SFX-07",
+      "name": "Henchir Agareb",
+      "region": "Sfax",
+      "variety": "Meski",
+      "tree_age_years": 12,
+      "area_ha": 1.2,
+      "planned_harvest_start": "2026-10-30",
+      "last_treatment": {
+        "product": "spinosad-bait",
+        "date": "2026-09-20"
+      }
+    }
+  ]
 }
