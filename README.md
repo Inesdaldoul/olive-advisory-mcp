@@ -122,7 +122,33 @@ claude --strict-mcp-config --mcp-config demo/claude-code-mcp.json
   supported in `-p` mode.
 
 ## Version-bump demo
-TODO (STEP 8)
+```powershell
+.venv\Scripts\python.exe demo\version_bump_demo.py --out docs\version_bump_output.txt
+```
+The demo opens **one** stdio session to `server.py`. It edits a temporary copy of `skills/`, served through
+`OLIVE_SKILLS_DIR`, so the repo is never changed. Saved output:
+[docs/version_bump_output.txt](docs/version_bump_output.txt).
+
+1. `skills/list` shows `regional-treatment-calendar` **1.0.0**. The host verifies both files and records an approval
+   bound to the entry's resources set (every `uri` + `digest`), as the spec requires.
+2. The advisory unit publishes **1.1.0** while the server keeps running. It sets `metadata.version` to `"1.1.0"` and adds
+   a changelog line to `SKILL.md`. In `calendar-table.md`, the Sfax / Chemlali monitoring start moves from 1 Jun to 20 May.
+3. On the same session, `skills/list` returns 1.1.0 with new digests for both files. No restart is needed: the server
+   reads skills from disk on every request and sends `ttlMs: 0`.
+   - `regional-treatment-calendar`: the resources set changed, so the approval is revoked and the user must be asked again.
+   - `olive-fly-treatment`: nothing changed, so its approval is kept.
+4. The new table fails verification against the 1.0.0 manifest. It passes against the 1.1.0 manifest.
+
+```
+regional-treatment-calendar  version 1.1.0  fingerprint sha256:19d80748797f
+  SKILL.md            2662 B  sha256:83b061d8cdf252c5...
+  calendar-table.md   1828 B  sha256:bec4bc68bebe944a...
+  olive-fly-treatment          1.0.0 -> 1.0.0: approval kept
+  regional-treatment-calendar  1.0.0 -> 1.1.0: resources set changed ['SKILL.md', 'calendar-table.md'] -> approval REVOKED, re-prompt user
+```
+The spec has no change notification for skills. Hosts see an update by fetching `skills/list` or `skills/get` again and
+comparing digests. `metadata.version` is only a human-readable label: change detection comes from the per-file digests.
+All dates are illustrative mock values, not official guidance.
 
 ## Evaluation
 TODO (STEP 9)
