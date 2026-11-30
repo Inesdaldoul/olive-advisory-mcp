@@ -1,0 +1,12 @@
+Host test 1: Claude Code 2.1.332, headless print mode (2026-11-30)
+Command:
+  $env:OLIVE_TRACE_FILE=<trace>; claude -p "Reply with the single word OK." --strict-mcp-config --mcp-config demo/claude-code-mcp.json --output-format stream-json --verbose
+system/init:
+  mcp_servers: [{'name': 'olive-advisory', 'status': 'connected', 'source': 'dynamic'}] | mcp_server_errors: None
+  tools: mcp__olive-advisory__get_orchard_profile, mcp__olive-advisory__get_pest_trap_counts,
+         mcp__olive-advisory__get_weather_forecast, mcp__olive-advisory__record_treatment_plan
+  skills from olive-advisory: none
+result: success 'OK'
+server trace (skills/list, skills/get, skill resources/read): empty
+Interpretation: as documented (code.claude.com/docs/en/mcp.md, "Use skills from MCP servers"), MCP skills are
+not supported in `claude -p`; the server connects and its tools work, skills need an interactive session.
