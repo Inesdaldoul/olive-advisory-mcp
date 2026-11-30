@@ -1,0 +1,26 @@
+
+=== 1. skills/list (v1.0.0) and host approval =============================
+regional-treatment-calendar  version 1.0.0  fingerprint sha256:5f9d70a05a05
+  SKILL.md            2547 B  sha256:d2168bccbfe393a7...
+  calendar-table.md   1827 B  sha256:993a5bf5883c8182...
+verified SKILL.md and calendar-table.md (size, digest, frontmatter) -> approved
+  | Sfax | Chemlali | oil | 1 Jun | 15 Sep - 15 Nov | 15 Nov - 31 Jan | Coastal humidity extends the risk into November. |
+
+=== 2. advisory unit publishes v1.1.0 on disk (server keeps running) ======
+SKILL.md: metadata.version "1.0.0" -> "1.1.0", changelog line added
+calendar-table.md: | Sfax | Chemlali | oil | 1 Jun | -> | Sfax | Chemlali | oil | 20 May |
+
+=== 3. skills/list again, same session (ttlMs=0, read from disk per request) 
+ttlMs=0 cacheScope=private
+regional-treatment-calendar  version 1.1.0  fingerprint sha256:19d80748797f
+  SKILL.md            2662 B  sha256:83b061d8cdf252c5...
+  calendar-table.md   1828 B  sha256:bec4bc68bebe944a...
+  olive-fly-treatment          1.0.0 -> 1.0.0: approval kept
+  regional-treatment-calendar  1.0.0 -> 1.1.0: resources set changed ['SKILL.md', 'calendar-table.md'] -> approval REVOKED, re-prompt user
+
+=== 4. integrity: new content vs old and new manifest =====================
+old manifest: REJECTED (skill://olive-advisory/regional-treatment-calendar/calendar-table.md: size 1828 != manifest size 1827) -> must not be used under the 1.0.0 approval
+new manifest: verified SKILL.md and calendar-table.md (size, digest, frontmatter)
+  | Sfax | Chemlali | oil | 20 May | 15 Sep - 15 Nov | 15 Nov - 31 Jan | Coastal humidity extends the risk into November. |
+
+All dates are illustrative mock values, not official guidance.

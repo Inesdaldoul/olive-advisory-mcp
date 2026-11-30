@@ -29,7 +29,8 @@ from pydantic import BaseModel
 
 ROOT: Path = Path(__file__).resolve().parent
 DATA_DIR: Path = ROOT / "data"
-SKILLS_DIR: Path = ROOT / "skills"
+SKILLS_DIR_ENV: str = "OLIVE_SKILLS_DIR"  # opt-in: serve another skills folder (used by the version-bump demo)
+SKILLS_DIR: Path = Path(os.environ[SKILLS_DIR_ENV]).resolve() if os.getenv(SKILLS_DIR_ENV) else ROOT / "skills"
 SERVER_NAME: str = "olive-advisory"
 
 # ---------------------------------------------------------------------------------------------
