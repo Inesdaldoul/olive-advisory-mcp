@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "olive-advisory": {
+      "type": "stdio",
+      "command": ".venv/Scripts/python.exe",
+      "args": ["server.py"]
+    }
+  }
+}

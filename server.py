@@ -45,6 +45,20 @@ MAX_SKILL_FILES: int = 512
 MAX_SKILL_BYTES: int = 16 * 1024 * 1024
 
 
+TRACE_ENV: str = "OLIVE_TRACE_FILE"  # opt-in: append one line per skills request (host-test evidence)
+
+
+def trace(event: str) -> None:
+    """If OLIVE_TRACE_FILE is set, append '<UTC time> <event>' to it. Never raises."""
+    path = os.getenv(TRACE_ENV)
+    if path:
+        try:
+            with open(path, "a", encoding="utf-8") as fh:
+                fh.write(f"{datetime.now(timezone.utc).isoformat(timespec='seconds')} {event}\n")
+        except OSError:
+            pass
+
+
 class SkillValidationError(Exception):
     """A skill directory violates the Agent Skills / SEP-2640 rules."""
 
@@ -179,6 +193,7 @@ def _skills_or_internal_error() -> list[Skill]:
 
 async def handle_skills_list(ctx: Any, params: ListSkillsParams) -> ListSkillsResult:
     """skills/list: every skill, read from disk now. ttlMs=0 so hosts always re-fetch."""
+    trace("skills/list")
     if params.cursor is not None:
         raise MCPError(code=INVALID_PARAMS, message="invalid cursor: this server returns all skills in one page")
     return ListSkillsResult(skills=_skills_or_internal_error(), ttl_ms=0, cache_scope="private")
@@ -186,6 +201,7 @@ async def handle_skills_list(ctx: Any, params: ListSkillsParams) -> ListSkillsRe
 
 async def handle_skills_get(ctx: Any, params: GetSkillParams) -> GetSkillResult:
     """skills/get: params.uri MUST be a SKILL.md URI; unknown -> -32602 (spec-notes section 4)."""
+    trace(f"skills/get {params.uri}")
     for skill in _skills_or_internal_error():
         if skill.uri == params.uri:
             return GetSkillResult(skill=skill, ttl_ms=0, cache_scope="private")
@@ -214,6 +230,7 @@ mcp = MCPServer(SERVER_NAME, extensions=[SkillsExtension()])
               description="Files of the olive-advisory skills (SKILL.md and bundled files), read via resources/read.")
 def read_skill_file(skill: str, file: str) -> str:
     """Serve a skill file only if it is in that skill's manifest; anything else is -32602."""
+    trace(f"resources/read {skill_uri(skill, file)}")
     try:
         entry = next((s for s in discover_skills() if s.frontmatter["name"] == skill), None)
     except SkillValidationError as exc:
@@ -222,6 +239,7 @@ def read_skill_file(skill: str, file: str) -> str:
     if entry is None or uri not in {r.uri for r in entry.resources}:
         raise ResourceNotFoundError(f"unknown skill resource: {uri}")
     return (SKILLS_DIR / skill / file).read_bytes().decode("utf-8")  # no newline translation: bytes match digest
+
 
 # Illustrative mock values, not official guidance.
 PRODUCTS: dict[str, dict[str, float | int]] = {

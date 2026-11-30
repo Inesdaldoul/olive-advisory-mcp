@@ -1,0 +1,43 @@
+Host test 2: Claude Code 2.1.332, interactive session (2026-11-30)
+Command (run inside a Windows pseudo-console so the session is interactive):
+  $env:OLIVE_TRACE_FILE="docs\host_test\interactive_trace.log"
+  claude --strict-mcp-config --mcp-config demo/claude-code-mcp.json
+Typed in the session: /mcp, /skills, then
+  /olive-advisory:regional-treatment-calendar When should I start monitoring olive fly in Sfax for Chemlali?
+
+/mcp (screen excerpt):
+  MCP servers  1 server
+  Other MCPs
+  > ✔ olive-advisory   4 tools
+
+Slash-command menu after typing "/olive" (screen excerpt): both MCP skills are offered as commands
+  /olive-advisory:olive-fly-treatment          Decide whether, when and how to treat an olive orchard ...
+  /olive-advisory:regional-treatment-calendar  Answer olive fruit fly calendar questions for Tunisian olive regions ...
+
+Skill invocation (screen excerpt):
+  ● readMcpResource (Read resource "skill://olive-advisory/regional-treatment-calendar/calendar-table.md"
+    from server "olive-advisory")
+  ● For Chemlali in Sfax, start monitoring on 1 Jun. That is the date to put up the traps and begin weekly
+    trap readings. From the Sfax / Chemlali row of the regional calendar:
+      Trap installation / monitoring start   1 Jun
+      Main fly-risk window                   15 Sep – 15 Nov
+      Typical harvest window                 15 Nov – 31 Jan
+    Note for this row: "Coastal humidity extends the risk into November."
+    ... This calendar only says when to watch, not when to spray ... For a decision on a specific
+    orchard, use the olive-fly-treatment skill.
+    Illustrative mock values, not official guidance.
+
+Check: matches skills/regional-treatment-calendar/calendar-table.md line 10
+  | Sfax | Chemlali | oil | 1 Jun | 15 Sep - 15 Nov | 15 Nov - 31 Jan | Coastal humidity extends the risk into November. |
+
+Server trace (interactive_trace.log, written by server.py when OLIVE_TRACE_FILE is set):
+  2026-11-30T13:39:38+00:00 skills/list
+  2026-11-30T13:40:01+00:00 resources/read skill://olive-advisory/regional-treatment-calendar/SKILL.md
+  2026-11-30T13:40:06+00:00 resources/read skill://olive-advisory/regional-treatment-calendar/calendar-table.md
+
+Interpretation: the host discovers the skills with skills/list at startup, exposes them as
+/olive-advisory:<skill-name> commands, loads SKILL.md with resources/read when the skill is invoked, and
+then the model reads the bundled calendar-table.md through the same resource template. The host did not
+call skills/get; it reads SKILL.md through resources/read instead, and both paths are served (see client.py).
+Note: the /skills dialog closed without useful output in this captured run; the slash-command menu
+above is the listing evidence.

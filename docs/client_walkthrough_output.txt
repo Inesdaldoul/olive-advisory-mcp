@@ -1,0 +1,62 @@
+
+=== connect ===============================================================
+protocol version : 2026-07-28
+server           : olive-advisory
+extensions       : {'io.modelcontextprotocol/skills': {}}
+resources cap    : True
+
+=== skills/list ===========================================================
+resultType=complete ttlMs=0 cacheScope=private
+name                          version   files  fingerprint  uri
+olive-fly-treatment           1.0.0     1      sha256:7e43ae54a4f0  skill://olive-advisory/olive-fly-treatment/SKILL.md
+regional-treatment-calendar   1.0.0     2      sha256:5f9d70a05a05  skill://olive-advisory/regional-treatment-calendar/SKILL.md
+saved raw skills/list result -> docs/skills_list_output.json
+
+=== skills/get olive-fly-treatment ========================================
+uri         : skill://olive-advisory/olive-fly-treatment/SKILL.md
+description : Decide whether, when and how to treat an olive orchard against olive fruit fly (Bactrocera oleae) in Tunisia, ...
+version     : 1.0.0   owner: regional-olive-advisory-unit
+  - skill://olive-advisory/olive-fly-treatment/SKILL.md  5155 B  sha256:cfb966053626f21e...
+
+=== resources/read olive-advisory/olive-fly-treatment/SKILL.md ============
+verified: size OK, digest OK, frontmatter OK
+  | ---
+  | name: olive-fly-treatment
+  | description: Decide whether, when and how to treat an olive orchard against olive fruit fly (Bactroc
+  | metadata:
+  |   version: "1.0.0"
+  |   owner: "regional-olive-advisory-unit"
+  | ---
+  | 
+
+=== skills/get regional-treatment-calendar ================================
+uri         : skill://olive-advisory/regional-treatment-calendar/SKILL.md
+description : Answer olive fruit fly calendar questions for Tunisian olive regions (Sfax, Sidi Bouzid, Kairouan, Zaghouan, B...
+version     : 1.0.0   owner: regional-olive-advisory-unit
+  - skill://olive-advisory/regional-treatment-calendar/SKILL.md  2547 B  sha256:d2168bccbfe393a7...
+  - skill://olive-advisory/regional-treatment-calendar/calendar-table.md  1827 B  sha256:993a5bf5883c8182...
+
+=== resources/read olive-advisory/regional-treatment-calendar/SKILL.md ====
+verified: size OK, digest OK, frontmatter OK
+  | ---
+  | name: regional-treatment-calendar
+  | description: Answer olive fruit fly calendar questions for Tunisian olive regions (Sfax, Sidi Bouzid
+  | metadata:
+  |   version: "1.0.0"
+  |   owner: "regional-olive-advisory-unit"
+  | ---
+  | 
+
+=== resources/read olive-advisory/regional-treatment-calendar/calendar-table.md 
+verified: size OK, digest OK
+  | # Regional olive fly calendar table
+  | 
+  | > **Illustrative mock values, not official guidance.** Season dates for a university pilot.
+  | > Owner: the regional olive advisory unit.
+  | 
+  | ## Calendar by region and variety
+  | 
+  | | Region | Variety | Use | Trap installation / monitoring start | Main fly-risk window | Typical har
+
+=== negative check: unknown skill =========================================
+skills/get unknown -> MCPError code=-32602

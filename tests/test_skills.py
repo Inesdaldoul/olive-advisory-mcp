@@ -241,3 +241,17 @@ def test_stdio_transport_end_to_end() -> None:
     version, listing, table = run(go, params)
     assert version == "2026-07-28"
     assert len(listing["skills"]) == 2 and "Regional olive fly calendar table" in table
+
+
+def test_trace_file_records_skill_requests(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    log = tmp_path / "trace.log"
+    monkeypatch.setenv(server.TRACE_ENV, str(log))
+
+    async def go(c: Client) -> None:
+        await list_skills(c)
+        await get_skill(c, CAL)
+        await c.read_resource(TABLE)
+
+    run(go)
+    events = [line.split(" ", 1)[1] for line in log.read_text(encoding="utf-8").splitlines()]
+    assert events == ["skills/list", f"skills/get {CAL}", f"resources/read {TABLE}"]

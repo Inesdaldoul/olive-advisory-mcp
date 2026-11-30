@@ -1,0 +1,54 @@
+{
+  "_meta": {
+    "io.modelcontextprotocol/serverInfo": {
+      "name": "olive-advisory",
+      "version": ""
+    }
+  },
+  "ttlMs": 0,
+  "cacheScope": "private",
+  "resultType": "complete",
+  "skills": [
+    {
+      "uri": "skill://olive-advisory/olive-fly-treatment/SKILL.md",
+      "frontmatter": {
+        "name": "olive-fly-treatment",
+        "description": "Decide whether, when and how to treat an olive orchard against olive fruit fly (Bactrocera oleae) in Tunisia, using the orchard profile, weekly trap counts, the regional weather forecast and the pre-harvest interval, then record the plan and write an adviser-facing recommendation. Use when asked \"should I spray\", \"treat olive fly\", \"is a treatment justified\", or for any olive fly treatment decision for an orchard_id.",
+        "metadata": {
+          "version": "1.0.0",
+          "owner": "regional-olive-advisory-unit"
+        }
+      },
+      "resources": [
+        {
+          "uri": "skill://olive-advisory/olive-fly-treatment/SKILL.md",
+          "digest": "sha256:cfb966053626f21e2616d720bb59f11ec053cde88af7259e612d8f64d698aa51",
+          "size": 5155
+        }
+      ]
+    },
+    {
+      "uri": "skill://olive-advisory/regional-treatment-calendar/SKILL.md",
+      "frontmatter": {
+        "name": "regional-treatment-calendar",
+        "description": "Answer olive fruit fly calendar questions for Tunisian olive regions (Sfax, Sidi Bouzid, Kairouan, Zaghouan, Beja, Zarzis) by variety, such as when to install traps and start monitoring, when the main fly-risk window is, and when the typical harvest window starts, using the bundled calendar-table.md. Use for \"when should I start monitoring\", \"when is the risk period\", \"when is harvest\" or \"latest spray date before harvest\" questions.",
+        "metadata": {
+          "version": "1.0.0",
+          "owner": "regional-olive-advisory-unit"
+        }
+      },
+      "resources": [
+        {
+          "uri": "skill://olive-advisory/regional-treatment-calendar/SKILL.md",
+          "digest": "sha256:d2168bccbfe393a7ef220fdb6308ac98036f5a660d05b057704a9e8a032cb653",
+          "size": 2547
+        },
+        {
+          "uri": "skill://olive-advisory/regional-treatment-calendar/calendar-table.md",
+          "digest": "sha256:993a5bf5883c818215b0f3e46b43c37e474510abc034ae81c5877efc672c241c",
+          "size": 1827
+        }
+      ]
+    }
+  ]
+}
