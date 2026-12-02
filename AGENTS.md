@@ -12,15 +12,15 @@ plus an evaluation (skills vs tools only). Course: CS586 "AI for Emergent Applic
 |---|---|
 | `server.py` | MCP server: tools + skills extension (`skills/list`, `skills/get`, `skill://` resources) |
 | `client.py` | Spec-compliant mini client: connects over stdio, calls `skills/list`, `skills/get`, `resources/read` |
-| `data/` | Mock data: `orchards.json`, `pest_traps.json`, `weather.json` |
-| `skills/<name>/SKILL.md` | Skills. The folder name MUST equal the frontmatter `name` |
+| `data/` | Mock data: `orchards.json`, `pest_traps.json`, `weather.json`; `weather_snapshot.json` (live-weather fallback) |
+| `skills/<name>/SKILL.md` | Skills. The folder name MUST equal the frontmatter `name`. Files sit at the skill root; no symlinks or junctions, no YAML aliases (the server refuses to start otherwise) |
 | `skills/regional-treatment-calendar/calendar-table.md` | Supporting file bundled with skill A |
 | `tests/` | pytest tests |
-| `eval/` | Evaluation scenarios, runner, results |
+| `eval/` | Evaluation: `scenarios.json`, `oracle.py`, `grade.py`, `run_eval.py`; `results.md`, `results.csv`, `results/` |
 | `demo/` | Version-bump demo, video script |
-| `docs/` | Need statement, spec notes, justification, saved proofs |
+| `docs/` | Need statement, spec notes, justification, security review, saved proofs, submission checklist |
 | `delegation/` | Briefs given to helper AIs |
-| `report/` | Report PDF and its build script |
+| `report/` | `report.pdf` and `build_report.py` (extra packages: `requirements-report.txt`) |
 
 ## Rules
 1. **Illustrative mock values.** Every agronomic number (thresholds, doses, pre-harvest intervals, calendar
