@@ -35,3 +35,6 @@ no secret-looking strings in tracked files, and `allowed-tools` in frontmatter d
 - agy (`C:\Users\Dell\AppData\Local\agy\bin\agy.exe`) cannot sign in on this machine: print mode stops at Google sign-in and
   interactive login needs a Google Cloud project ID (see `delegation/step-3-brief.md`). It was not run again.
 - As agreed for agy steps since STEP 3, Claude Code did this brief itself.
+- Plan check (2026-12-02): the original plan's STEP 10 is the **justification** (`docs/justification.md`), not a security
+  review. The security review above was kept, and the justification was added in `step-10-fix: justification`,
+  written by Claude Code (agy unavailable).
