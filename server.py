@@ -117,6 +117,8 @@ def parse_frontmatter(raw: bytes) -> dict[str, Any]:
     if end == -1:
         raise SkillValidationError("SKILL.md frontmatter is not closed with '---'")
     try:
+        if any(isinstance(event, yaml.AliasEvent) for event in yaml.parse(text[4:end], Loader=yaml.SafeLoader)):
+            raise SkillValidationError("YAML aliases are not allowed in frontmatter")  # no alias-expansion bombs
         data = yaml.safe_load(text[4:end])
     except yaml.YAMLError as exc:
         raise SkillValidationError(f"invalid YAML frontmatter: {exc}") from exc
@@ -146,25 +148,39 @@ def validate_frontmatter(folder_name: str, fm: dict[str, Any]) -> None:
         raise SkillValidationError(f"{name}: frontmatter must be JSON-representable: {exc}") from exc
 
 
+def _is_link(path: Path) -> bool:
+    """Symbolic link, or a Windows directory junction (not reported by is_symlink())."""
+    return path.is_symlink() or path.is_junction()
+
+
 def load_skill(skill_dir: Path) -> Skill:
     """Build the skills/list entry for one skill directory, reading every file from disk now."""
+    if _is_link(skill_dir) or not skill_dir.resolve().is_relative_to(skill_dir.parent.resolve()):
+        raise SkillValidationError(f"{skill_dir.name}: a skill folder must not be a symbolic link or junction")
+    root = skill_dir.resolve()
     skill_md = skill_dir / "SKILL.md"
     if not skill_md.is_file():
         raise SkillValidationError(f"{skill_dir.name}: missing SKILL.md")
-    fm = parse_frontmatter(skill_md.read_bytes())
-    validate_frontmatter(skill_dir.name, fm)
-    files = sorted(p for p in skill_dir.rglob("*")
-                   if p.is_file() and not any(part.startswith(".") or part == "__pycache__"
-                                              for part in p.relative_to(skill_dir).parts))
+    entries = [p for p in skill_dir.rglob("*")
+               if not any(part.startswith(".") or part == "__pycache__" for part in p.relative_to(skill_dir).parts)]
+    for path in entries:  # never list (and so never serve) a file that lives outside the skill folder
+        if _is_link(path) or not path.resolve().is_relative_to(root):
+            raise SkillValidationError(f"{skill_dir.name}: link not allowed: {path.relative_to(skill_dir)}")
+    files = sorted(p for p in entries if p.is_file())
+    nested = [p.relative_to(skill_dir).as_posix() for p in files if p.parent != skill_dir]
+    if nested:  # the skill://<ns>/{skill}/{file} template serves one path segment, so every listed URI stays readable
+        raise SkillValidationError(f"{skill_dir.name}: files must sit at the skill root (found {nested[0]})")
     if len(files) > MAX_SKILL_FILES:
         raise SkillValidationError(f"{skill_dir.name}: more than {MAX_SKILL_FILES} files")
+    if sum(p.stat().st_size for p in files) > MAX_SKILL_BYTES:  # checked before anything is read
+        raise SkillValidationError(f"{skill_dir.name}: more than {MAX_SKILL_BYTES} bytes")
+    fm = parse_frontmatter(skill_md.read_bytes())
+    validate_frontmatter(skill_dir.name, fm)
     resources: list[SkillResource] = []
     for path in files:
         data = path.read_bytes()
         resources.append(SkillResource(uri=skill_uri(skill_dir.name, path.relative_to(skill_dir).as_posix()),
                                        digest=sha256_digest(data), size=len(data)))
-    if sum(r.size for r in resources) > MAX_SKILL_BYTES:
-        raise SkillValidationError(f"{skill_dir.name}: more than {MAX_SKILL_BYTES} bytes")
     resources.sort(key=lambda r: (r.uri != skill_uri(skill_dir.name), r.uri))  # SKILL.md first
     return Skill(uri=skill_uri(skill_dir.name), frontmatter=fm, resources=resources)
 

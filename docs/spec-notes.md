@@ -122,7 +122,7 @@ Result: `{"resultType": "complete", "ttlMs": ..., "cacheScope": ..., "skill": { 
 - `metadata`: "a map from string keys to string values". **So the version is written as a quoted string: `metadata: {version: "1.0.0"}`.**
 - `metadata.version` is **not defined by either spec**. It is an author convention that SEP examples use (`"metadata": {"version": "2.1.0"}`). We use it as our human-readable version. Integrity and change detection come from the per-file digests.
 - Body: keep it under 500 lines and about 5000 tokens. Reference files by relative path, one level deep.
-- **Our startup validation (server fails loudly):** folder name == `frontmatter.name`, name matches `^[a-z0-9]+(-[a-z0-9]+)*$` and is at most 64 chars, description is non-empty and at most 1024 chars, every `metadata` value is a string, and `metadata.version` is present.
+- **Our startup validation (server fails loudly):** folder name == `frontmatter.name`, name matches `^[a-z0-9]+(-[a-z0-9]+)*$` and is at most 64 chars, description is non-empty and at most 1024 chars, every `metadata` value is a string, and `metadata.version` is present. Since STEP 10 (ours, not the spec's): no symlinks or junctions, files only at the skill root, no YAML aliases, and the 512-file / 16 MiB limits checked before reading (see `docs/security.md`).
 
 ## 7. Versioning and change detection
 
