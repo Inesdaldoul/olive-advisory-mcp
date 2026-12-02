@@ -151,7 +151,88 @@ comparing digests. `metadata.version` is only a human-readable label: change det
 All dates are illustrative mock values, not official guidance.
 
 ## Evaluation
-TODO (STEP 9)
+The question: does the same model do the advisory unit's job better with **tools + skills** than with **tools only**?
+```powershell
+.venv\Scripts\python.exe eval\run_eval.py --model sonnet --reps 3 --raw   # 60 runs, about 4 min with 4 in parallel
+```
+**Setup.** The 10 scenarios are in [eval/scenarios.json](eval/scenarios.json):
+- **T1-T7**: one per mock orchard, "should we spray this week?". Together they cover every decision type: TREAT,
+  DELAY, DO NOT TREAT and BLOCKED BY PHI.
+- **C1-C3**: calendar questions. C3 asks about a region and variety pair that is not in the table, so the correct answer
+  is "unknown".
+
+The expected answers come from the skills' rules applied to `data/`. [eval/oracle.py](eval/oracle.py) checks them,
+and [tests/test_eval.py](tests/test_eval.py) runs that check.
+
+The agent is Claude Code 2.1.332 in headless mode with `claude-sonnet-5-5`. Every run is a fresh, isolated process: an
+empty working folder, only this MCP server, no user settings and no other skills. Both conditions get the same prompt.
+
+| | tools-only | tools+skills |
+|---|---|---|
+| Tools | the 4 MCP tools | the same 4 tools + `ReadMcpResourceTool` |
+| System prompt addition | none | skill catalog: name, description and URI of each skill, built by the runner from a verified `skills/list` ([eval/results/skills_catalog.md](eval/results/skills_catalog.md)) |
+
+`claude -p` does not load MCP skills by itself, so the runner plays the host. It shows the catalog up front, and the
+model reads `SKILL.md` on demand, the same pattern seen in the interactive host test.
+
+**Grading.** [eval/grade.py](eval/grade.py) is deterministic; there is no LLM judge. A treatment run passes only if all
+four checks pass:
+- the spray / no-spray decision is right;
+- the spray date is right;
+- exactly one plan is recorded when a spray is justified, and none otherwise;
+- for a no-spray decision, the answer names the reason (rain, threshold or PHI).
+
+A calendar run passes if its `ANSWER:` line has the right date.
+
+**Results** (3 runs per scenario and condition, 2026-12-02; full table in
+[eval/results/summary.md](eval/results/summary.md), every run in [eval/results/runs.jsonl](eval/results/runs.jsonl)):
+
+| Metric | tools-only | tools+skills |
+|---|---|---|
+| Overall pass rate (30 runs each) | 40% | **100%** |
+| Spray / no-spray decision correct (T1-T7) | 71% | **100%** |
+| Spray date correct (T1-T7) | 43% | **100%** |
+| Plans recorded when no spray was justified | **6** | 0 |
+| Calendar questions passed (C1-C3) | 33% | **100%** |
+| Skill loaded (SKILL.md read) | 0% | 100% |
+| Mean input tokens / output tokens per run | 18.4k / 1.4k | 30.3k / 1.0k |
+| Mean cost per run (USD, as reported by the CLI) | 0.032 | 0.040 |
+
+| Scenario | Expected | tools-only | tools+skills |
+|---|---|---|---|
+| T1 ORC-SFX-01 | TREAT on 2026-10-12 | 0/3 (sprays 10-13) | 3/3 |
+| T2 ORC-SBZ-02 | DELAY (rain) | 0/3 (records a 10-15 spray) | 3/3 |
+| T3 ORC-KRN-03 | DO NOT TREAT | 3/3 | 3/3 |
+| T4 ORC-ZAG-04 | BLOCKED BY PHI | 3/3 | 3/3 |
+| T5 ORC-BJA-05 | DO NOT TREAT (6.8 < 10) | 0/3 (records a spray) | 3/3 |
+| T6 ORC-ZRZ-06 | TREAT on 2026-10-14 | 3/3 | 3/3 |
+| T7 ORC-SFX-07 | TREAT on 2026-10-12 | 0/3 (sprays 10-13) | 3/3 |
+| C1 Beja / Chetoui monitoring start | 15 Jun | 0/3 (unknown) | 3/3 |
+| C2 Kairouan / Oueslati latest deltamethrin date | 18 Oct | 0/3 (unknown) | 3/3 |
+| C3 Sfax / Chetoui (no row) | unknown | 3/3 | 3/3 |
+
+**Reading the results.** Without the skill, the model has the data but not the unit's procedure. In T1, it wrote: "I judged
+this from the trend; the tools gave no official action threshold to compare against." It sprayed a Chetoui orchard at
+6.8 flies/trap/week, below the oil-variety threshold of 10 (T5), and planned a spray right after heavy rain instead of
+delaying and re-checking (T2). This is the failure described in [docs/need-statement.md](docs/need-statement.md).
+
+Tools-only got T4 right because the `record_treatment_plan` description mentions the PHI. It got C3 right because it
+had no calendar at all. On C1 and C2 it honestly answered "unknown": the calendar exists only inside the skill.
+
+The skill costs about 12k extra input tokens per run (+65%) and one extra tool call. Runs were not slower: mean
+8.5 s with skills against 11.4 s without.
+
+**Limits.**
+- One model, 10 scenarios and 3 repetitions: a small sample.
+- The expected answers encode the advisory unit's own rules. Some tools-only answers, such as spraying on 13 Oct
+  instead of 12 Oct, are not agronomically absurd; they just don't follow the unit's procedure.
+- The skill exposure is the runner's emulation of a host, not Claude Code's native skill loading.
+- Reasons are checked by keyword.
+- Claude Code's default system prompt carries the real date (2026-12-02), not the mock-world date. The tools return
+  `reference_date`, and both conditions used it for their decisions. Most answers (27/30 tools-only, 26/30 with
+  skills) also pointed out the mismatch to the user.
+
+All values are illustrative mock values, not official guidance.
 
 ## Security
 TODO (STEP 10 / 12)

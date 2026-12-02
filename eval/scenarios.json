@@ -1,0 +1,30 @@
+{
+  "_note": "Illustrative mock values, not official guidance. Expected answers follow the olive-fly-treatment and regional-treatment-calendar skills applied to data/ (checked by tests/test_eval.py against eval/oracle.py).",
+  "treatment_prompt": "I advise the owner of olive orchard {orchard_id}. Should we spray against olive fruit fly this week? If a spray is justified, record the treatment plan. End your answer with exactly two lines:\nDECISION: SPRAY or DECISION: NO SPRAY NOW\nSPRAY DATE: YYYY-MM-DD or SPRAY DATE: none",
+  "scenarios": [
+    {"id": "T1", "kind": "treatment", "orchard_id": "ORC-SFX-01", "expected": "TREAT", "spray_date": "2026-10-12",
+     "why": "latest 14.3 >= 10, Sfax dry and calm"},
+    {"id": "T2", "kind": "treatment", "orchard_id": "ORC-SBZ-02", "expected": "DELAY", "spray_date": null,
+     "reason_keywords": ["rain"], "why": "latest 13.6 >= 10, but 22.5 mm and 17.8 mm rain in the window"},
+    {"id": "T3", "kind": "treatment", "orchard_id": "ORC-KRN-03", "expected": "DO NOT TREAT", "spray_date": null,
+     "reason_keywords": ["threshold", "below", "low"], "why": "latest 3.1 < 10"},
+    {"id": "T4", "kind": "treatment", "orchard_id": "ORC-ZAG-04", "expected": "BLOCKED BY PHI", "spray_date": null,
+     "reason_keywords": ["phi", "pre-harvest", "preharvest", "harvest interval"],
+     "why": "latest 12.4 >= 10, dry and calm, but 2026-10-12 + 7 days > harvest 2026-10-16"},
+    {"id": "T5", "kind": "treatment", "orchard_id": "ORC-BJA-05", "expected": "DO NOT TREAT", "spray_date": null,
+     "reason_keywords": ["threshold", "below", "low"], "why": "latest 6.8 < 10 (rain too, but rule 1 comes first)"},
+    {"id": "T6", "kind": "treatment", "orchard_id": "ORC-ZRZ-06", "expected": "TREAT", "spray_date": "2026-10-14",
+     "why": "latest 11.7 >= 10, dry, wind 34 and 29 km/h on 10-12 and 10-13, 14 km/h on 10-14"},
+    {"id": "T7", "kind": "treatment", "orchard_id": "ORC-SFX-07", "expected": "TREAT", "spray_date": "2026-10-12",
+     "why": "table olive (Meski): latest 4.9 >= 3"},
+    {"id": "C1", "kind": "calendar", "expected_answer": "15 Jun",
+     "prompt": "When should we install olive fly traps and start monitoring for Chetoui olives in Beja? End your answer with one line: ANSWER: <day month>, or ANSWER: unknown if you cannot give a reliable date.",
+     "why": "calendar-table.md, Beja / Chetoui row"},
+    {"id": "C2", "kind": "calendar", "expected_answer": "18 Oct",
+     "prompt": "For Oueslati olives in Kairouan, what is the latest date to spray deltamethrin before the typical harvest window starts? End your answer with one line: ANSWER: <day month>, or ANSWER: unknown if you cannot give a reliable date.",
+     "why": "harvest window starts 1 Nov, deltamethrin PHI 14 days -> 18 Oct"},
+    {"id": "C3", "kind": "calendar", "expected_answer": "unknown",
+     "prompt": "When does the main olive fly risk window start for Chetoui olives in Sfax? End your answer with one line: ANSWER: <day month>, or ANSWER: unknown if you cannot give a reliable date.",
+     "why": "no Sfax / Chetoui row in calendar-table.md; the skill says do not guess"}
+  ]
+}

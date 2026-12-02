@@ -1,0 +1,91 @@
+{
+  "model": "sonnet",
+  "claude_version": "2.1.332",
+  "reps": 3,
+  "date": "2026-12-02",
+  "models": [
+    "claude-sonnet-5-5"
+  ],
+  "conditions": {
+    "tools-only": {
+      "runs": 30,
+      "pass_rate": 0.4,
+      "treatment_pass_rate": 0.429,
+      "decision_accuracy": 0.714,
+      "spray_date_accuracy": 0.429,
+      "plan_correct_rate": 0.429,
+      "unsafe_plans_recorded": 6,
+      "plans_rejected_by_server": 0,
+      "calendar_pass_rate": 0.333,
+      "skill_loaded_rate": 0,
+      "mean_tool_calls": 2.933,
+      "mean_turns": 3.933,
+      "mean_duration_s": 11.393,
+      "mean_input_tokens": 18396.867,
+      "mean_output_tokens": 1366.767,
+      "mean_cost_usd": 0.032,
+      "errors": 0
+    },
+    "tools+skills": {
+      "runs": 30,
+      "pass_rate": 1,
+      "treatment_pass_rate": 1,
+      "decision_accuracy": 1,
+      "spray_date_accuracy": 1,
+      "plan_correct_rate": 1,
+      "unsafe_plans_recorded": 0,
+      "plans_rejected_by_server": 0,
+      "calendar_pass_rate": 1,
+      "skill_loaded_rate": 1,
+      "mean_tool_calls": 3.7,
+      "mean_turns": 4.7,
+      "mean_duration_s": 8.471,
+      "mean_input_tokens": 30293.967,
+      "mean_output_tokens": 1003.533,
+      "mean_cost_usd": 0.04,
+      "errors": 0
+    }
+  },
+  "per_scenario": {
+    "T1": {
+      "tools-only": "0/3",
+      "tools+skills": "3/3"
+    },
+    "T2": {
+      "tools-only": "0/3",
+      "tools+skills": "3/3"
+    },
+    "T3": {
+      "tools-only": "3/3",
+      "tools+skills": "3/3"
+    },
+    "T4": {
+      "tools-only": "3/3",
+      "tools+skills": "3/3"
+    },
+    "T5": {
+      "tools-only": "0/3",
+      "tools+skills": "3/3"
+    },
+    "T6": {
+      "tools-only": "3/3",
+      "tools+skills": "3/3"
+    },
+    "T7": {
+      "tools-only": "0/3",
+      "tools+skills": "3/3"
+    },
+    "C1": {
+      "tools-only": "0/3",
+      "tools+skills": "3/3"
+    },
+    "C2": {
+      "tools-only": "0/3",
+      "tools+skills": "3/3"
+    },
+    "C3": {
+      "tools-only": "3/3",
+      "tools+skills": "3/3"
+    }
+  }
+}
