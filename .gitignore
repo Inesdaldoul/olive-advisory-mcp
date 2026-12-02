@@ -12,3 +12,5 @@ __pycache__/
 .idea/
 Thumbs.db
 .DS_Store
+# eval raw transcripts (large; summary and runs.jsonl are committed)
+eval/results/raw/
