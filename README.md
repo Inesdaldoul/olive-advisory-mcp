@@ -185,7 +185,7 @@ four checks pass:
 A calendar run passes if its `ANSWER:` line has the right date.
 
 **Results** (3 runs per scenario and condition, 2026-12-02; full table in
-[eval/results/summary.md](eval/results/summary.md), every run in [eval/results/runs.jsonl](eval/results/runs.jsonl)):
+[eval/results.md](eval/results.md), one row per run in [eval/results.csv](eval/results.csv)):
 
 | Metric | tools-only | tools+skills |
 |---|---|---|
@@ -195,6 +195,8 @@ A calendar run passes if its `ANSWER:` line has the right date.
 | Plans recorded when no spray was justified | **6** | 0 |
 | Calendar questions passed (C1-C3) | 33% | **100%** |
 | Skill loaded (SKILL.md read) | 0% | 100% |
+| Mean steps per run (tool calls incl. skill reads) | 2.9 | 3.7 |
+| Errors (failed tool calls; no failed runs) | 5 (guessed orchard ids) | 0 |
 | Mean input tokens / output tokens per run | 18.4k / 1.4k | 30.3k / 1.0k |
 | Mean cost per run (USD, as reported by the CLI) | 0.032 | 0.040 |
 

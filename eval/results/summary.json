@@ -18,7 +18,10 @@
       "plans_rejected_by_server": 0,
       "calendar_pass_rate": 0.333,
       "skill_loaded_rate": 0,
-      "mean_tool_calls": 2.933,
+      "mean_steps": 2.933,
+      "mean_skill_reads": 0,
+      "mean_errors": 0.167,
+      "total_errors": 5,
       "mean_turns": 3.933,
       "mean_duration_s": 11.393,
       "mean_input_tokens": 18396.867,
@@ -37,7 +40,10 @@
       "plans_rejected_by_server": 0,
       "calendar_pass_rate": 1,
       "skill_loaded_rate": 1,
-      "mean_tool_calls": 3.7,
+      "mean_steps": 3.7,
+      "mean_skill_reads": 1.3,
+      "mean_errors": 0,
+      "total_errors": 0,
       "mean_turns": 4.7,
       "mean_duration_s": 8.471,
       "mean_input_tokens": 30293.967,
@@ -86,6 +92,128 @@
     "C3": {
       "tools-only": "3/3",
       "tools+skills": "3/3"
+    }
+  },
+  "per_scenario_detail": {
+    "T1": {
+      "tools-only": {
+        "passed": "0/3",
+        "mean_steps": 4,
+        "errors": 0
+      },
+      "tools+skills": {
+        "passed": "3/3",
+        "mean_steps": 5,
+        "errors": 0
+      }
+    },
+    "T2": {
+      "tools-only": {
+        "passed": "0/3",
+        "mean_steps": 4,
+        "errors": 0
+      },
+      "tools+skills": {
+        "passed": "3/3",
+        "mean_steps": 4,
+        "errors": 0
+      }
+    },
+    "T3": {
+      "tools-only": {
+        "passed": "3/3",
+        "mean_steps": 3,
+        "errors": 0
+      },
+      "tools+skills": {
+        "passed": "3/3",
+        "mean_steps": 4,
+        "errors": 0
+      }
+    },
+    "T4": {
+      "tools-only": {
+        "passed": "3/3",
+        "mean_steps": 3,
+        "errors": 0
+      },
+      "tools+skills": {
+        "passed": "3/3",
+        "mean_steps": 4,
+        "errors": 0
+      }
+    },
+    "T5": {
+      "tools-only": {
+        "passed": "0/3",
+        "mean_steps": 4,
+        "errors": 0
+      },
+      "tools+skills": {
+        "passed": "3/3",
+        "mean_steps": 4,
+        "errors": 0
+      }
+    },
+    "T6": {
+      "tools-only": {
+        "passed": "3/3",
+        "mean_steps": 4,
+        "errors": 0
+      },
+      "tools+skills": {
+        "passed": "3/3",
+        "mean_steps": 5,
+        "errors": 0
+      }
+    },
+    "T7": {
+      "tools-only": {
+        "passed": "0/3",
+        "mean_steps": 4,
+        "errors": 0
+      },
+      "tools+skills": {
+        "passed": "3/3",
+        "mean_steps": 5,
+        "errors": 0
+      }
+    },
+    "C1": {
+      "tools-only": {
+        "passed": "0/3",
+        "mean_steps": 1,
+        "errors": 1
+      },
+      "tools+skills": {
+        "passed": "3/3",
+        "mean_steps": 2,
+        "errors": 0
+      }
+    },
+    "C2": {
+      "tools-only": {
+        "passed": "0/3",
+        "mean_steps": 2.333,
+        "errors": 4
+      },
+      "tools+skills": {
+        "passed": "3/3",
+        "mean_steps": 2,
+        "errors": 0
+      }
+    },
+    "C3": {
+      "tools-only": {
+        "passed": "3/3",
+        "mean_steps": 0,
+        "errors": 0
+      },
+      "tools+skills": {
+        "passed": "3/3",
+        "mean_steps": 2,
+        "errors": 0
+      }
     }
   }
 }

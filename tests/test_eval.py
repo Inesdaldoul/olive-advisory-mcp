@@ -145,7 +145,26 @@ def test_catalog_lists_verified_skills() -> None:
     assert "ReadMcpResourceTool" in catalog
 
 
+def test_steps_and_errors_metrics() -> None:
+    r = {"tool_calls": [SKILL_READ, plan("2026-10-12"), plan("2026-10-12", ok=False)], "error": None}
+    assert run_eval.steps(r) == 3 and run_eval.skill_reads(r) == 1 and run_eval.errors(r) == 1
+    assert run_eval.errors({"tool_calls": [], "error": "timeout after 600 s"}) == 1
+
+
 # --- saved results are consistent with the current grader ---------------------------------------
+@pytest.mark.skipif(not (ROOT / "eval" / "results.csv").exists(), reason="eval not run yet")
+def test_results_csv_and_md_match_runs() -> None:
+    import csv
+    runs = [json.loads(line) for line in (RESULTS / "runs.jsonl").read_text(encoding="utf-8").splitlines()]
+    with open(ROOT / "eval" / "results.csv", encoding="utf-8", newline="") as fh:
+        rows = list(csv.DictReader(fh))
+    assert list(rows[0]) == run_eval.CSV_FIELDS and len(rows) == len(runs)
+    expected = run_eval.csv_rows(runs)
+    for row, exp in zip(rows, expected):
+        assert (row["condition"], row["scenario"], row["pass"], row["steps"], row["errors"]) == (
+            exp["condition"], exp["scenario"], str(exp["pass"]), str(exp["steps"]), str(exp["errors"]))
+    md = (ROOT / "eval" / "results.md").read_text(encoding="utf-8")
+    assert "Mean steps per run" in md and "Mean errors per run" in md and "Where skills did not help" in md
 @pytest.mark.skipif(not (RESULTS / "runs.jsonl").exists(), reason="eval not run yet")
 def test_saved_runs_regrade_identically() -> None:
     runs = [json.loads(line) for line in (RESULTS / "runs.jsonl").read_text(encoding="utf-8").splitlines()]
