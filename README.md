@@ -5,13 +5,36 @@ Skills over MCP (SEP-2640) pilot for Tunisian olive-farm advisory. CS586 "AI for
 > All agronomic values in this repo are **illustrative mock values, not official guidance**.
 
 ## Overview
-TODO (STEP 12)
+A regional olive advisory unit wants every adviser's AI assistant to answer "should we spray against olive fruit fly
+this week?" with the unit's own procedure. Today, a general assistant proposes calendar spraying and ignores the trap
+count, the rain forecast and the pre-harvest interval ([need statement](docs/need-statement.md)).
+
+This repo is a working pilot of the **Skills over MCP** extension (`io.modelcontextprotocol/skills`, SEP-2640):
+- **One MCP server** ([server.py](server.py)) declares the extension and serves:
+  - **4 tools** on mock data: orchard profile, weekly trap counts, regional weather forecast, record a treatment plan.
+    The last one has server-side guards for the dose cap, the pre-harvest interval and dates.
+  - **2 skills**: `olive-fly-treatment`, a decision workflow over the 4 tools, and `regional-treatment-calendar`,
+    which bundles `calendar-table.md`.
+- **Proof it works:**
+  - a spec-compliant client ([client.py](client.py)) that calls `skills/list`, `skills/get` and `resources/read` and
+    verifies every file;
+  - a real host test in Claude Code 2.1.332;
+  - a version-bump demo that revokes approval when a skill changes.
+- **Evaluation:** 60 runs of the same model with tools only vs tools + skills. Task success went from **40% to 100%**,
+  and tools only recorded 6 unjustified sprays ([eval/results.md](eval/results.md)).
+- **Write-ups:** the [report](report/report.pdf) (3 pages), the [justification](docs/justification.md) and the
+  [security review](docs/security.md).
 
 ## Team
-TODO: team member names
+Ines Daldoul (sole author and presenter).
 
 ## AI tools used
-TODO (STEP 12)
+| Tool | Used for |
+|---|---|
+| Claude Code (Claude Opus 5.5) | Orchestrator. It read the spec, wrote the server, client, skills, tests, demo, evaluation, security review, justification and report, reviewed every helper output, and made every commit to `main`. |
+| OpenAI Codex CLI 0.172.0 (`codex exec -s workspace-write`) | STEP 4: first version of the 4 tools and their tests, on an assist branch. Claude Code reviewed and fixed it before the merge ([brief](delegation/step-4-brief.md)). |
+| Antigravity CLI (agy 1.5.18) | Planned for STEPS 3, 10 and 12. It could not sign in on this machine, so Claude Code did those steps from the same briefs ([delegation/](delegation/)). agy wrote no file. |
+| claude-sonnet-5-5 via Claude Code 2.1.332 | The evaluated agent in both conditions (`claude -p`, the author's Claude Pro plan), and the model in the interactive host test. |
 
 ## Install
 ```powershell
@@ -273,7 +296,34 @@ skill's resources set, so a change revokes it (see the version-bump demo).
 - Transitive dependencies are not pinned or scanned.
 
 ## Repo layout
-See [AGENTS.md](AGENTS.md). Finalized in STEP 12.
+| Path | What |
+|---|---|
+| [server.py](server.py) | MCP server: skills extension (`skills/list`, `skills/get`, `skill://` resource template) + 4 tools |
+| [client.py](client.py) | Spec-compliant client: `skills/list`, `skills/get`, `resources/read`, with digest, size and frontmatter checks |
+| [skills/](skills/) | `olive-fly-treatment/SKILL.md`; `regional-treatment-calendar/SKILL.md` + `calendar-table.md` |
+| [data/](data/) | Mock orchards, trap counts and weather, plus a saved Open-Meteo snapshot (live-weather fallback) |
+| [demo/](demo/) | `version_bump_demo.py`, `claude-code-mcp.json` (host config), [video-script.md](demo/video-script.md) |
+| [eval/](eval/) | `scenarios.json`, `oracle.py`, `grade.py`, `run_eval.py`; results in `results.md`, `results.csv` and `results/` |
+| [report/](report/) | `report.pdf` and its build script `build_report.py` (figures in `figures/`) |
+| [docs/](docs/) | Need statement, spec notes, justification, security review, saved outputs, host test, [submission checklist](docs/submission-checklist.md) |
+| [delegation/](delegation/) | Briefs given to the helper AIs, with their outcome |
+| [tests/](tests/) | pytest suite (server, tools, skills, client, demo, eval, security, docs, report) |
+| [AGENTS.md](AGENTS.md) | Rules for every agent and human working in the repo (`CLAUDE.md` points to it) |
 
 ## Limitations
-TODO (STEP 12)
+- **Mock data.** Orchards, trap counts and weather are mock data; live Open-Meteo weather is opt-in. Every threshold,
+  dose, pre-harvest interval and date is an illustrative mock value, not official guidance.
+- **Small evaluation.** One model, 10 scenarios and 3 runs each. The expected answers encode the advisory unit's own
+  rules, so some tools-only misses are procedure misses, not agronomic errors.
+- **Emulated skill loading in the eval.** Headless `claude -p` does not load MCP skills, so the eval runner plays the
+  host. The interactive host test shows Claude Code doing the same reads.
+- **Beta spec, unreleased SDK support.** The extension is Beta and the Python SDK 2.3.0 has no skills module, so the
+  handlers sit on the SDK's generic extension API. Skill files must sit at the skill root.
+- **Version-bump demo.** The plan named `olive-fly-treatment`. The demo bumps `regional-treatment-calendar` instead,
+  on a temporary copy; it was scoped before the plan was re-read. Since that skill has two files, the demo shows both
+  digests changing.
+- **Open security risks** ([docs/security.md](docs/security.md)):
+  - the server does not block an unjustified plan within the limits;
+  - digests are unsigned;
+  - there's no authentication (local stdio only);
+  - transitive dependencies are not pinned or scanned.
