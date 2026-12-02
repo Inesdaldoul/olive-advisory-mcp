@@ -72,7 +72,7 @@ def skills(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 def test_linked_folder_inside_a_skill_is_rejected(skills: Path, tmp_path: Path) -> None:
     outside = tmp_path / "outside"
     outside.mkdir()
-    (outside / "secret.txt").write_text("API_KEY=do-not-serve", encoding="utf-8")
+    (outside / "secret.txt").write_text("outside the skill: never serve", encoding="utf-8")
     d = make_skill(skills, "demo-skill")
     make_link(d / "data", outside)
     with pytest.raises(server.SkillValidationError, match="link not allowed"):
