@@ -8,7 +8,8 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
-DOCS = [ROOT / "README.md", *sorted((ROOT / "docs").glob("*.md")), ROOT / "eval" / "results.md"]
+DOCS = [ROOT / "README.md", ROOT / "AGENTS.md", *sorted((ROOT / "docs").glob("*.md")), ROOT / "eval" / "results.md",
+        ROOT / "demo" / "video-script.md"]
 LINK = re.compile(r"\]\(([^)\s]+)\)")
 
 
@@ -29,3 +30,17 @@ def test_justification_covers_plan_points() -> None:
                    "regional olive advisory unit", "metadata.version", "One risk and its safeguard",
                    "digest", "frontmatter", "allowed-tools", "dose", "record_treatment_plan"):
         assert needle in text, needle
+
+
+def test_readme_is_finished() -> None:
+    text = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert "TODO" not in text
+    for section in ("## Overview", "## Team", "## AI tools used", "## Install", "## Run", "## skills/list output",
+                    "## Version-bump demo", "## Evaluation", "## Security", "## Repo layout", "## Limitations"):
+        assert section in text, section
+
+
+def test_video_script_fits_three_minutes() -> None:
+    text = (ROOT / "demo" / "video-script.md").read_text(encoding="utf-8")
+    starts = ["0:00", "0:20", "0:50", "1:20", "2:10", "2:40"]
+    assert all(f"| {t}-" in text for t in starts) and "-3:00 (20 s)" in text
