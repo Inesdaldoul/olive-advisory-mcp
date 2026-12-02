@@ -31,6 +31,10 @@ py -3.13 -m venv .venv
 # Tests
 .venv\Scripts\python.exe -m pytest -q
 
+# Report PDF (3-5 pages, numbers read from eval/results): needs the extra packages in requirements-report.txt
+.venv\Scripts\python.exe -m pip install -r requirements-report.txt
+.venv\Scripts\python.exe report\build_report.py
+
 # Optional: live weather (Open-Meteo, falls back to data/weather_snapshot.json). The default is mock data.
 $env:OLIVE_WEATHER_SOURCE = "live"
 ```
