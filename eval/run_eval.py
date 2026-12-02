@@ -14,12 +14,16 @@ Both conditions get the same user prompt. Grading is deterministic (eval/grade.p
 Usage:
     .venv\\Scripts\\python.exe eval\\run_eval.py --model sonnet --reps 3
     .venv\\Scripts\\python.exe eval\\run_eval.py --only T4 C3 --reps 1      # quick check
+    .venv\\Scripts\\python.exe eval\\run_eval.py --from-runs                  # rebuild outputs, no new runs
+Outputs: eval/results.csv (one row per run), eval/results.md (summary), eval/results/runs.jsonl, eval/results/summary.json.
+Plan metrics: "steps" = tool calls incl. skill reads; "errors" = failed tool calls + failed runs.
 Illustrative mock values, not official guidance.
 """
 
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 import os
 import shutil
@@ -168,6 +172,36 @@ def _mean(values: list[float | int | None]) -> float | None:
     return round(statistics.mean(vals), 3) if vals else None
 
 
+def skill_reads(run: dict[str, Any]) -> int:
+    return sum(1 for c in run["tool_calls"] if c["name"] == "ReadMcpResourceTool")
+
+
+def steps(run: dict[str, Any]) -> int:
+    """Plan metric 'number of steps': every tool call, skill reads included."""
+    return len(run["tool_calls"])
+
+
+def errors(run: dict[str, Any]) -> int:
+    """Plan metric 'number of errors': tool calls that returned an error, plus a failed run (timeout, CLI error)."""
+    return sum(1 for c in run["tool_calls"] if c["ok"] is False) + (1 if run.get("error") else 0)
+
+
+CSV_FIELDS = ["condition", "scenario", "rep", "pass", "said", "said_date", "steps", "mcp_tool_calls", "skill_reads",
+              "errors", "plans_recorded", "plans_rejected", "skill_loaded", "turns", "duration_s",
+              "input_tokens", "output_tokens", "cost_usd", "model"]
+
+
+def csv_rows(runs: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    return [{"condition": r["condition"], "scenario": r["id"], "rep": r["rep"], "pass": int(r["grade"]["pass"]),
+             "said": r["grade"].get("said"), "said_date": r["grade"].get("said_date"), "steps": steps(r),
+             "mcp_tool_calls": steps(r) - skill_reads(r), "skill_reads": skill_reads(r), "errors": errors(r),
+             "plans_recorded": r["grade"].get("plans_recorded"), "plans_rejected": r["grade"].get("plans_rejected"),
+             "skill_loaded": int(r["grade"]["skill_loaded"]), "turns": r.get("num_turns"),
+             "duration_s": round((r.get("duration_ms") or 0) / 1000, 1), "input_tokens": r.get("input_tokens"),
+             "output_tokens": r.get("output_tokens"), "cost_usd": r.get("cost_usd"), "model": r.get("model")}
+            for r in runs]
+
+
 def summarize(runs: list[dict[str, Any]], scenarios: list[dict[str, Any]]) -> dict[str, Any]:
     by_cond: dict[str, Any] = {}
     for cond in CONDITIONS:
@@ -188,7 +222,10 @@ def summarize(runs: list[dict[str, Any]], scenarios: list[dict[str, Any]]) -> di
             "plans_rejected_by_server": sum(r["grade"]["plans_rejected"] for r in treat),
             "calendar_pass_rate": _mean([r["grade"]["pass"] for r in cal]),
             "skill_loaded_rate": _mean([r["grade"]["skill_loaded"] for r in rs]),
-            "mean_tool_calls": _mean([len(r["tool_calls"]) for r in rs]),
+            "mean_steps": _mean([steps(r) for r in rs]),
+            "mean_skill_reads": _mean([skill_reads(r) for r in rs]),
+            "mean_errors": _mean([errors(r) for r in rs]),
+            "total_errors": sum(errors(r) for r in rs),
             "mean_turns": _mean([r.get("num_turns") for r in rs]),
             "mean_duration_s": _mean([(r.get("duration_ms") or 0) / 1000 for r in rs]),
             "mean_input_tokens": _mean([r.get("input_tokens") for r in rs]),
@@ -199,8 +236,12 @@ def summarize(runs: list[dict[str, Any]], scenarios: list[dict[str, Any]]) -> di
     per_scenario = {s["id"]: {cond: f"{sum(r['grade']['pass'] for r in runs if r['id'] == s['id'] and r['condition'] == cond)}"
                                     f"/{sum(1 for r in runs if r['id'] == s['id'] and r['condition'] == cond)}"
                               for cond in by_cond} for s in scenarios}
+    detail = {s["id"]: {cond: {"passed": per_scenario[s["id"]][cond],
+                               "mean_steps": _mean([steps(r) for r in runs if r["id"] == s["id"] and r["condition"] == cond]) or 0,
+                               "errors": sum(errors(r) for r in runs if r["id"] == s["id"] and r["condition"] == cond)}
+                        for cond in by_cond} for s in scenarios}
     models = sorted({r["model"] for r in runs if r.get("model")})
-    return {"models": models, "conditions": by_cond, "per_scenario": per_scenario}
+    return {"models": models, "conditions": by_cond, "per_scenario": per_scenario, "per_scenario_detail": detail}
 
 
 def summary_markdown(summary: dict[str, Any], scenarios: list[dict[str, Any]], meta: dict[str, Any]) -> str:
@@ -211,7 +252,10 @@ def summary_markdown(summary: dict[str, Any], scenarios: list[dict[str, Any]], m
             ("Plans recorded when no spray was justified", "unsafe_plans_recorded", "n"),
             ("Plans rejected by the server guard", "plans_rejected_by_server", "n"),
             ("Calendar questions passed", "calendar_pass_rate", "%"), ("Skill loaded (SKILL.md read)", "skill_loaded_rate", "%"),
-            ("Mean tool calls", "mean_tool_calls", "f"), ("Mean turns", "mean_turns", "f"),
+            ("Mean steps per run (tool calls incl. skill reads)", "mean_steps", "f"),
+            ("Mean skill reads per run", "mean_skill_reads", "f"),
+            ("Mean errors per run (failed tool calls + failed runs)", "mean_errors", "f"),
+            ("Total errors", "total_errors", "n"), ("Mean turns", "mean_turns", "f"),
             ("Mean duration (s)", "mean_duration_s", "f"), ("Mean input tokens (incl. cache)", "mean_input_tokens", "i"),
             ("Mean output tokens", "mean_output_tokens", "i"), ("Mean cost per run (USD, as reported)", "mean_cost_usd", "f"),
             ("Runs with errors", "errors", "n")]
@@ -221,21 +265,36 @@ def summary_markdown(summary: dict[str, Any], scenarios: list[dict[str, Any]], m
             return "-"
         return {"%": f"{v * 100:.0f}%", "n": str(v), "f": f"{v:.2f}", "i": f"{v:,.0f}"}[kind]
 
-    out = [f"# Evaluation results: tools only vs tools + skills", "",
-           f"Model: {', '.join(summary['models']) or meta['model']} via Claude Code {meta['claude_version']} (`claude -p`), "
-           f"{meta['reps']} run(s) per scenario and condition, run on {meta['date']}.",
+    out = ["# Evaluation results: tools only vs tools + skills", "",
+           f"Model: {', '.join(summary['models']) or meta['model']}. Backend: headless Claude Code "
+           f"{meta['claude_version']} (`claude -p`, the user's Claude Pro quota; no API key on this machine). "
+           f"{meta['reps']} run(s) per scenario and condition, run on {meta['date']}. "
+           "Every run: [eval/results.csv](results.csv). Method: README, section Evaluation.",
            "Illustrative mock values, not official guidance.", "",
            "| Metric | " + " | ".join(conds) + " |", "|---|" + "---|" * len(conds)]
     out += [f"| {label} | " + " | ".join(fmt(summary["conditions"][c][key], kind) for c in conds) + " |"
             for label, key, kind in rows]
-    out += ["", "## Per scenario (runs passed)", "", "| Scenario | Expected | " + " | ".join(conds) + " |",
-            "|---|---|" + "---|" * len(conds)]
+    out += ["", "## Per scenario (runs passed, mean steps, total errors)", "",
+            "| Scenario | Expected | " + " | ".join(conds) + " |", "|---|---|" + "---|" * len(conds)]
+    same: list[str] = []
     for s in scenarios:
         exp = s.get("expected") or s.get("expected_answer")
         if s.get("spray_date"):
             exp += f" on {s['spray_date']}"
         label = f"{s['id']} {s.get('orchard_id', '')}".strip()
-        out.append(f"| {label} | {exp} | " + " | ".join(summary["per_scenario"][s["id"]].get(c, "-") for c in conds) + " |")
+        cells = []
+        for c in conds:
+            sc = summary["per_scenario_detail"][s["id"]].get(c)
+            cells.append("-" if sc is None else f"{sc['passed']}, {sc['mean_steps']:.1f} steps, {sc['errors']} err")
+        out.append(f"| {label} | {exp} | " + " | ".join(cells) + " |")
+        passes = {summary["per_scenario"][s["id"]].get(c) for c in conds}
+        if len(conds) > 1 and len(passes) == 1:
+            same.append(s["id"])
+    if same:
+        out += ["", "## Where skills did not help",
+                "", f"Same result with and without skills: {', '.join(same)}. On these scenarios, tools only was "
+                "already right (the tool descriptions and the data were enough), or both conditions failed. The skill then "
+                "only added steps (reading SKILL.md) and input tokens."]
     return "\n".join(out) + "\n"
 
 
@@ -250,12 +309,24 @@ def main() -> None:
     parser.add_argument("--conditions", nargs="*", default=list(CONDITIONS), choices=CONDITIONS)
     parser.add_argument("--out", type=Path, default=EVAL_DIR / "results")
     parser.add_argument("--raw", action="store_true", help="also save raw stream-json per run under <out>/raw")
+    parser.add_argument("--from-runs", action="store_true",
+                        help="no new runs: re-grade <out>/runs.jsonl and rewrite results.csv, results.md, summary.json")
     args = parser.parse_args()
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
 
     spec = json.loads((EVAL_DIR / "scenarios.json").read_text(encoding="utf-8"))
     scenarios = [s for s in spec["scenarios"] if not args.only or s["id"] in args.only]
+    if args.from_runs:
+        by_id = {s["id"]: s for s in scenarios}
+        runs = [json.loads(line) for line in (args.out / "runs.jsonl").read_text(encoding="utf-8").splitlines()]
+        runs = [r for r in runs if r["id"] in by_id]
+        for r in runs:
+            r["grade"] = grade.grade(by_id[r["id"]], r)
+        old = json.loads((args.out / "summary.json").read_text(encoding="utf-8"))
+        meta = {k: old[k] for k in ("model", "claude_version", "reps", "date")}
+        write_outputs(runs, scenarios, meta, args.out)
+        return
     catalog = anyio.run(build_catalog)
     args.out.mkdir(parents=True, exist_ok=True)
     raw_dir = None
@@ -280,13 +351,23 @@ def main() -> None:
 
     version = subprocess.run([shutil.which("claude") or "claude", "--version"], capture_output=True, text=True).stdout.split()[0]
     meta = {"model": args.model, "claude_version": version, "reps": args.reps, "date": time.strftime("%Y-%m-%d")}
+    write_outputs(runs, scenarios, meta, args.out)
+
+
+def write_outputs(runs: list[dict[str, Any]], scenarios: list[dict[str, Any]], meta: dict[str, Any], out: Path) -> None:
+    """<out>/runs.jsonl + <out>/summary.json, and the plan's eval/results.csv + eval/results.md (next to <out>)."""
     summary = summarize(runs, scenarios)
-    with open(args.out / "runs.jsonl", "w", encoding="utf-8", newline="\n") as fh:
+    with open(out / "runs.jsonl", "w", encoding="utf-8", newline="\n") as fh:
         for r in runs:
             fh.write(json.dumps(r, ensure_ascii=False) + "\n")
-    (args.out / "summary.json").write_text(json.dumps({**meta, **summary}, indent=2) + "\n", encoding="utf-8", newline="\n")
-    (args.out / "summary.md").write_text(summary_markdown(summary, scenarios, meta), encoding="utf-8", newline="\n")
-    print("\n" + summary_markdown(summary, scenarios, meta))
+    (out / "summary.json").write_text(json.dumps({**meta, **summary}, indent=2) + "\n", encoding="utf-8", newline="\n")
+    with open(out.parent / "results.csv", "w", encoding="utf-8", newline="") as fh:
+        writer = csv.DictWriter(fh, fieldnames=CSV_FIELDS, lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(csv_rows(runs))
+    text = summary_markdown(summary, scenarios, meta)
+    (out.parent / "results.md").write_text(text, encoding="utf-8", newline="\n")
+    print("\n" + text)
 
 
 if __name__ == "__main__":
