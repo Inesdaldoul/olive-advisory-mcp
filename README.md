@@ -235,7 +235,36 @@ The skill costs about 12k extra input tokens per run (+65%) and one extra tool c
 All values are illustrative mock values, not official guidance.
 
 ## Security
-TODO (STEP 10 / 12)
+The full threat model is in [docs/security.md](docs/security.md), and [tests/test_security.py](tests/test_security.py)
+holds 24 tests.
+
+**Server rules:**
+- **Files.** It serves a skill file only when the URI exactly matches the skill's manifest; anything else is `-32602`,
+  including traversal and look-alike URIs. Hidden files, links (symlinks and Windows junctions) and nested folders are
+  never listed. A skill that contains one stops the server at startup.
+- **Limits and parsing.** At most 512 files and 16 MiB per skill, checked before reading. YAML is parsed with
+  `safe_load`, without aliases.
+- **Unsafe plans.** `record_treatment_plan` rejects an unsafe plan (dose above the cap, inside the PHI, or a date in
+  the past) whatever the model or the skill text says.
+- **No widened permissions.** No tool runs code, and `allowed-tools` in a skill's frontmatter grants nothing.
+
+**Host-side checks.** `client.py` verifies the digest, size and frontmatter of every file. An approval is bound to the
+skill's resources set, so a change revokes it (see the version-bump demo).
+
+**Fixed in STEP 10:**
+- A link inside a skill folder could expose a file from outside it. This was reproduced and fixed.
+- Files in sub-folders were listed under URIs that could not be read.
+- The size limit is now checked before reading.
+- YAML alias bombs are now rejected.
+
+**Secrets.** No secrets are in the repo or its history (full scan, 2026-12-02). `.env` is gitignored.
+
+**Still open:**
+- The server does not stop an *unjustified* plan that stays within the limits. The STEP 9 eval recorded 6 of these
+  without skills and 0 with skills.
+- Digests are unsigned, so they are no security boundary.
+- There's no authentication, which is acceptable only for local stdio use.
+- Transitive dependencies are not pinned or scanned.
 
 ## Repo layout
 See [AGENTS.md](AGENTS.md). Finalized in STEP 12.
