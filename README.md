@@ -142,6 +142,8 @@ claude --strict-mcp-config --mcp-config demo/claude-code-mcp.json
 - **Interactive session** ([docs/host_test/claude_interactive.txt](docs/host_test/claude_interactive.txt)): `/mcp` shows
   `olive-advisory` connected with 4 tools. Both skills appear as `/olive-advisory:<skill-name>` commands. Invoking the
   calendar skill gives the Sfax/Chemlali dates from `calendar-table.md` (1 Jun; 15 Sep - 15 Nov; 15 Nov - 31 Jan).
+  15 Nov is the regional calendar's harvest window start for Sfax/Chemlali. It is not an orchard's own date: orchard
+  ORC-SFX-01 has its own `planned_harvest_start` of 20 Nov 2026, and the treatment skill checks the PHI against that.
   The server trace ([docs/host_test/interactive_trace.log](docs/host_test/interactive_trace.log)) records
   `skills/list`, then `resources/read` of `SKILL.md` and `calendar-table.md`.
 - **Headless `claude -p`** ([docs/host_test/claude_p_headless.txt](docs/host_test/claude_p_headless.txt)): the server
@@ -152,11 +154,15 @@ claude --strict-mcp-config --mcp-config demo/claude-code-mcp.json
 ```powershell
 .venv\Scripts\python.exe demo\version_bump_demo.py --out docs\version_bump_output.txt
 ```
-The demo opens **one** stdio session to `server.py`. It edits a temporary copy of `skills/`, served through
-`OLIVE_SKILLS_DIR`, so the repo is never changed. Saved output:
-[docs/version_bump_output.txt](docs/version_bump_output.txt).
+**Ownership.** The regional olive advisory unit owns both skills (`metadata.owner`). Its agronomist reviews every
+change, and every change bumps `metadata.version`: patch for wording, minor for a rule or threshold, major for a new
+workflow.
 
-1. `skills/list` shows `regional-treatment-calendar` **1.0.0**. The host verifies both files and records an approval
+The host in this demo is my spec-compliant client, acting as the host (not Claude Code). It opens **one** stdio
+session to `server.py`. It edits a temporary copy of `skills/`, served through `OLIVE_SKILLS_DIR`, so the repo is
+never changed. Saved output: [docs/version_bump_output.txt](docs/version_bump_output.txt).
+
+1. `skills/list` shows `regional-treatment-calendar` **1.0.0**. The client, acting as the host, verifies both files and records an approval
    bound to the entry's resources set (every `uri` + `digest`), as the spec requires.
 2. The advisory unit publishes **1.1.0** while the server keeps running. It sets `metadata.version` to `"1.1.0"` and adds
    a changelog line to `SKILL.md`. In `calendar-table.md`, the Sfax / Chemlali monitoring start moves from 1 Jun to 20 May.
