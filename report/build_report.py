@@ -190,9 +190,9 @@ def story(d: dict[str, Any], fig1: Path, fig2: Path) -> list[Any]:
              "<font face='Courier'>calendar-table.md</font>", "Reference knowledge read on demand, versioned with the skill."],
         ], [4.6, 6.2, 6.2], st),
         Spacer(1, 3),
-        P("<b>Ownership and updates.</b> The regional advisory unit owns both skills (<font face='Courier'>metadata.owner"
-          "</font>). An agronomist reviews each change, and the author bumps <font face='Courier'>metadata.version"
-          "</font>. The server serves the new files at once (<font face='Courier'>ttlMs: 0</font>). The spec has no "
+        P("<b>Ownership and updates.</b> The regional olive advisory unit owns both skills (<font face='Courier'>"
+          "metadata.owner</font>). Its agronomist reviews every change, and every change bumps <font face='Courier'>"
+          "metadata.version</font> (patch = wording, minor = rule or threshold, major = new workflow). The server serves the new files at once (<font face='Courier'>ttlMs: 0</font>). The spec has no "
           "change notification, so hosts compare per-file digests and must treat a changed resources set as a revoked "
           "approval."),
         P("<b>One risk and its safeguard.</b> Skill text is untrusted model input: a tampered or wrong skill could push "
@@ -232,7 +232,7 @@ def story(d: dict[str, Any], fig1: Path, fig2: Path) -> list[Any]:
              "</font>, then <font face='Courier'>resources/read</font> of SKILL.md and calendar-table.md. The answer "
              "matched the table row. Headless <font face='Courier'>claude -p</font> does not load MCP skills."],
             ["<font face='Courier'>demo/version_bump_demo.py</font>",
-             "One session; 1.0.0 -> 1.1.0 on disk; the next <font face='Courier'>skills/list</font> shows the new "
+             "My spec-compliant client, acting as the host (not Claude Code). One session; 1.0.0 -> 1.1.0 on disk; the next <font face='Courier'>skills/list</font> shows the new "
              "version and new digests without a restart. The changed skill's approval is revoked, the unchanged one's is "
              "kept, and the new file fails verification against the old manifest."],
             ["Security (<font face='Courier'>docs/security.md</font>)",
