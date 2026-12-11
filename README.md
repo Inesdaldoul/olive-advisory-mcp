@@ -29,9 +29,13 @@ This repo is a working pilot of the **Skills over MCP** extension (`io.modelcont
 Ines Daldoul (sole author and presenter).
 
 ## AI tools used
+This course project asks students to work with the help of AI tools. I did: my main AI assistant was **Claude**
+(Anthropic), used through Claude Code. I wrote the 13-step plan, approved every step and checked the results; Claude
+wrote most of the code and documents under my direction. Every tool and what it did is listed below.
+
 | Tool | Used for |
 |---|---|
-| Claude Code (Claude Opus 5.5) | Orchestrator. It read the spec, wrote the server, client, skills, tests, demo, evaluation, security review, justification and report, reviewed every helper output, and made every commit to `main`. |
+| Claude Code (Claude Opus 5.5) | Orchestrator. It read the spec, wrote the server, client, skills, tests, demo, evaluation, security review, justification and report, reviewed every helper output, and made the step commits to `main`. |
 | OpenAI Codex CLI 0.172.0 (`codex exec -s workspace-write`) | STEP 4: first version of the 4 tools and their tests, on an assist branch. Claude Code reviewed and fixed it before the merge ([brief](delegation/step-4-brief.md)). |
 | Antigravity CLI (agy 1.5.18) | Planned for STEPS 3, 10 and 12. It could not sign in on this machine, so Claude Code did those steps from the same briefs ([delegation/](delegation/)). agy wrote no file. |
 | claude-sonnet-5-5 via Claude Code 2.1.332 | The evaluated agent in both conditions (`claude -p`, the author's Claude Pro plan), and the model in the interactive host test. |
